@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Amanda Pimentel" />
+  <meta name="copyright" content="© 2026 Amanda Pimentel. Todos os direitos reservados." />
+  <meta name="robots" content="noai, noimageai, noindex, nofollow" />
+  <title>Checklist de Auditoria e Segurança do Paciente</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    @media print {
+      body * { display: none !important; }
+      body::after {
+        content: "© 2026 Amanda Pimentel — Todos os direitos reservados. Impressão e cópia não autorizadas.";
+        display: block !important;
+        padding: 40px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+      }
+    }
+    .status-btn[data-active="true"][data-val="C"] {
+      background-color: var(--success);
+      color: var(--primary-foreground);
+      border-color: var(--success);
+    }
+    .status-btn[data-active="true"][data-val="NC"] {
+      background-color: var(--error);
+      color: var(--primary-foreground);
+      border-color: var(--error);
+    }
+    .status-btn[data-active="true"][data-val="NA"] {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--border);
+    }
+    .tab-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .progress-bar {
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            <span>OMS / JCI / RDC 36</span>
+            <span>•</span>
+            <span>Lógica Zero Glosa</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Checklist de Auditoria e Segurança do Paciente
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Ferramenta rápida baseada nas 6 Metas Internacionais de Segurança para estudo de gestão, qualidade e prevenção de glosas hospitalares.
+          </p>
+        </div>
+
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 bg-[var(--background)] border border-[var(--border)] rounded-lg px-4 py-2.5">
+          <span class="text-xs text-[var(--muted-foreground)]">Conformidade</span>
+          <div class="flex items-baseline gap-2">
+            <span id="headerScore" class="text-2xl font-bold tabular-nums text-[var(--foreground)]">0%</span>
+            <span id="headerBadge" class="text-xs font-medium px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">
+              Pendente
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Context Fields -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--border)]">
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Setor / Unidade Auditada</span>
+          <select id="sectorSelect" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
+            <option value="Clínica Médica">Clínica Médica</option>
+            <option value="UTI Adulto">UTI Adulto</option>
+            <option value="Centro Cirúrgico">Centro Cirúrgico</option>
+            <option value="Pronto-Socorro">Pronto-Socorro</option>
+            <option value="Maternidade / Pediatria">Maternidade / Pediatria</option>
+            <option value="Ambulatório / Diagnóstico">Ambulatório / Diagnóstico</option>
+          </select>
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Auditor(a) / Estudante</span>
+          <input id="auditorInput" type="text" placeholder="Ex.: Amanda Pimentel" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Data da Auditoria</span>
+          <input id="auditDate" type="date" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        </label>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Itens Avaliados</span>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpiEvaluated" class="text-xl font-bold tabular-nums">0</span>
+          <span class="text-xs text-[var(--muted-foreground)]">/ 24</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="kpiProgressBar" class="progress-bar h-full bg-[var(--primary)]" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Conformes (C)</span>
+        <div class="text-xl font-bold tabular-nums text-[var(--success)]" id="kpiC">0</div>
+        <span class="text-xs text-[var(--muted-foreground)]">Atendem à meta</span>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Não Conformes (NC)</span>
+        <div class="text-xl font-bold tabular-nums text-[var(--error)]" id="kpiNC">0</div>
+        <span class="text-xs text-[var(--muted-foreground)]">Ação corretiva</span>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+        <span class="text-xs text-[var(--muted-foreground)]">Alertas de Glosa</span>
+        <div class="text-xl font-bold tabular-nums text-[var(--warning)]" id="kpiGlosa">0</div>
+        <span class="text-xs text-[var(--muted-foreground)]">Risco financeiro</span>
+      </div>
+    </section>
+
+    <!-- Controls & Tabs -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap" id="tabsContainer">
+        <!-- Tabs rendered by JS -->
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+            <input id="filterNCOnly" type="checkbox" class="accent-[var(--primary)] rounded" />
+            Mostrar apenas Não Conformes (NC)
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnMarkAllC" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+            Marcar tudo C
+          </button>
+          <button id="btnReset" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]">
+            Limpar
+          </button>
+          <button id="btnExportCSV" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]">
+            Exportar CSV
+          </button>
+          <button id="btnReport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+            Gerar Relatório
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checklist Items -->
+    <main id="goalsContainer" class="space-y-4">
+      <!-- Goal cards rendered by JS -->
+    </main>
+
+    <!-- Quick Guide: Lógica Zero Glosa -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-sm font-semibold text-[var(--foreground)]">Lógica de Ouro: Segurança do Paciente → Zero Glosa</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">1. Assistência Segura</div>
+          <p class="text-[var(--muted-foreground)]">
+            Cumprir as 6 metas previne eventos adversos graves (erro de medicação, cirurgia errada, queda, IRAS e LPP).
+          </p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">2. Registro Fidedigno</div>
+          <p class="text-[var(--muted-foreground)]">
+            Na auditoria, o que não está checado e documentado com data, hora, assinatura e justificativa clínica não existe.
+          </p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">3. Faturamento Íntegro</div>
+          <p class="text-[var(--muted-foreground)]">
+            Sem evidência em prontuário (OPME, curativos, antimicrobianos, checagens), a operadora aplica glosa técnica ou administrativa.
+          </p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <p class="font-medium text-[var(--foreground)]">© 2026 Amanda Pimentel — Todos os direitos reservados.</p>
+        <p>Protegido pela Lei de Direitos Autorais (Lei nº 9.610/98). Cópia, reprodução ou extração automatizada não autorizadas são proibidas.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Security Lock Overlay -->
+  <div id="securityLock" class="fixed inset-0 z-[100] hidden items-center justify-center bg-[var(--background)] p-4">
+    <div class="bg-[var(--card)] border border-[var(--error)]/40 rounded-xl max-w-md w-full p-6 text-center space-y-4 shadow-xl">
+      <div class="w-12 h-12 rounded-full bg-[var(--error)]/15 text-[var(--error)] flex items-center justify-center mx-auto text-xl font-bold">
+        !
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="text-base font-bold text-[var(--foreground)]">Acesso Bloqueado por Segurança</h2>
+        <p id="securityReason" class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Tentativa de cópia, inspeção de código ou acesso automatizado não autorizado detectada.
+        </p>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+        © 2026 Amanda Pimentel — Todos os direitos reservados.<br />
+        Este material é protegido e não pode ser copiado ou reproduzido sem autorização.
+      </div>
+      <button id="btnUnlockSecurity" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+        Voltar (Apenas usuário autorizado)
+      </button>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
+        <h3 class="text-sm font-semibold text-[var(--foreground)]">Resumo Executivo da Auditoria</h3>
+        <button id="btnCloseModal" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          Fechar
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3">
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Copie o resumo abaixo para enviar no grupo da qualidade, anexar ao relatório de estágio/auditoria ou usar como plano de ação.
+        </p>
+        <textarea id="reportText" readonly rows="16" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs font-mono text-[var(--foreground)] focus:outline-none"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-[var(--border)]">
+        <span id="copyFeedback" class="text-xs text-[var(--success)] hidden">Copiado!</span>
+        <button id="btnCopyReport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+          Copiar Texto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'checklist_auditoria_seguranca_v1';
+
+    const GOALS = [
+      {
+        id: 1,
+        short: 'Meta 1',
+        title: 'Identificação Correta do Paciente',
+        color: 'var(--chart-1)',
+        items: [
+          {
+            id: 'm1_1',
+            text: 'Pulseira de identificação íntegra, legível e com pelo menos 2 identificadores (nome completo + data de nascimento ou prontuário).',
+            glosaImpact: 'Troca de paciente em exames ou procedimentos gera recusa integral da conta e custo de retrabalho.'
+          },
+          {
+            id: 'm1_2',
+            text: 'Conferência ativa da identidade antes de medicações, exames, hemotransfusões e procedimentos (sem usar número do leito).',
+            glosaImpact: 'Administração em paciente errado invalida cobrança e expõe a instituição a ressarcimento por evento adverso.'
+          },
+          {
+            id: 'm1_3',
+            text: 'Amostras biológicas e tubos de exames identificados à beira-leito na frente do paciente.',
+            glosaImpact: 'Recoleta por identificação duvidosa gera glosa de exames duplicados e consumo extra de insumos.'
+          },
+          {
+            id: 'm1_4',
+            text: 'Registro de conferência de identidade nas evoluções de enfermagem e formulários críticos (ex.: transfusão).',
+            glosaImpact: 'Prontuário sem vínculo inequívoco ao paciente dificulta defesa de glosa técnica em auditoria externa.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        short: 'Meta 2',
+        title: 'Comunicação Efetiva',
+        color: 'var(--chart-2)',
+        items: [
+          {
+            id: 'm2_1',
+            text: 'Ordens verbais ou telefônicas (restritas a urgências) seguem protocolo Read-Back e são validadas em prontuário em até 24h.',
+            glosaImpact: 'Medicações ou condutas sem prescrição formal assinada são glosadas automaticamente.'
+          },
+          {
+            id: 'm2_2',
+            text: 'Passagem de plantão estruturada (ex.: SBAR) com pendências assistenciais e exames críticos registrados.',
+            glosaImpact: 'Falhas de comunicação geram exames repetidos, atraso de alta e glosa de diárias desnecessárias.'
+          },
+          {
+            id: 'm2_3',
+            text: 'Resultados críticos de exames comunicados imediatamente ao médico com registro de data, hora e ciência.',
+            glosaImpact: 'Demora na conduta agrava o quadro clínico e amplia custos não cobertos pelo pacote/diária.'
+          },
+          {
+            id: 'm2_4',
+            text: 'Uso exclusivo de siglas e abreviações padronizadas (evitando siglas proibidas em prescrição e evolução).',
+            glosaImpact: 'Siglas ambíguas geram interpretação errada de cobrança e questionamento da auditoria concorrente.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        short: 'Meta 3',
+        title: 'Segurança na Prescrição, Uso e Administração de Medicamentos',
+        color: 'var(--chart-3)',
+        items: [
+          {
+            id: 'm3_1',
+            text: 'Medicamentos de Alta Vigilância (MAV) identificados, segregados e com dupla checagem independente documentada.',
+            glosaImpact: 'Erro com MAV gera evento sentinela, internação prolongada e glosa de custos decorrentes do erro.'
+          },
+          {
+            id: 'm3_2',
+            text: 'Prescrição completa e legível/eletrônica (dose, via, diluente, velocidade de infusão e aprazamento).',
+            glosaImpact: 'Diluentes, equipes e dispositivos sem correlação com a prescrição sofrem glosa item a item.'
+          },
+          {
+            id: 'm3_3',
+            text: 'Checagem dos "9 Certos" com registro imediato de administração e justificativa explícita em caso de não administração/omissão.',
+            glosaImpact: 'Item checado sem evolução ou não checado gera glosa direta por falta de comprovação de uso.'
+          },
+          {
+            id: 'm3_4',
+            text: 'Alergias registradas em destaque no prontuário e eletrólitos concentrados fora do acesso direto assistencial.',
+            glosaImpact: 'Reação alérgica evitável gera custos de resgate e risco de não cobertura pela operadora.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        short: 'Meta 4',
+        title: 'Cirurgia Segura',
+        color: 'var(--chart-4)',
+        items: [
+          {
+            id: 'm4_1',
+            text: 'Demarcação de lateralidade/sítio cirúrgico realizada com o paciente acordado (quando aplicável).',
+            glosaImpact: 'Erro de lateralidade é evento catastrófico com glosa total e responsabilidade civil.'
+          },
+          {
+            id: 'm4_2',
+            text: 'Lista de Verificação de Cirurgia Segura da OMS preenchida nas 3 fases (Sign In, Time Out e Sign Out).',
+            glosaImpact: 'Ausência de checklist assinado inviabiliza comprovação de conformidade em auditoria de qualidade.'
+          },
+          {
+            id: 'm4_3',
+            text: 'Contagem de compressas, gazes, agulhas e instrumentais conferida e registrada ao término do procedimento.',
+            glosaImpact: 'Retenção de corpo estranho gera reoperação não reembolsável e alto impacto financeiro.'
+          },
+          {
+            id: 'm4_4',
+            text: 'Materiais especiais (OPME), etiquetas de rastreabilidade e descrição cirúrgica anexados corretamente ao boletim.',
+            glosaImpact: 'OPME sem etiqueta de rastreabilidade ou laudo compatível é uma das maiores causas de glosa hospitalar.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        short: 'Meta 5',
+        title: 'Redução do Risco de Infecções Associadas aos Cuidados (IRAS)',
+        color: 'var(--chart-5)',
+        items: [
+          {
+            id: 'm5_1',
+            text: 'Adesão aos 5 Momentos para Higienização das Mãos com solução alcoólica disponível no ponto de assistência.',
+            glosaImpact: 'IRAS evitáveis aumentam o tempo de permanência e geram glosas de diárias e antibióticos.'
+          },
+          {
+            id: 'm5_2',
+            text: 'Bundles de prevenção ativos (CVC, PAV, ITU/SVD) com data de inserção, curativo e necessidade diária registrados.',
+            glosaImpact: 'Dispositivos invasivos sem justificativa clínica documentada geram glosa de insumos e manutenção.'
+          },
+          {
+            id: 'm5_3',
+            text: 'Precauções padrão e específicas (contato, gotículas, aerossóis) sinalizadas e EPIs disponíveis.',
+            glosaImpact: 'Diária de isolamento sem indicação clara/cultura em prontuário é frequentemente glosada.'
+          },
+          {
+            id: 'm5_4',
+            text: 'Antimicrobianos com justificativa clínica, cultura (quando indicada) e tempo de tratamento registrados.',
+            glosaImpact: 'Antibioticoterapia sem respaldo técnico ou prolongada sem reavaliação sofre glosa na conta.'
+          }
+        ]
+      },
+      {
+        id: 6,
+        short: 'Meta 6',
+        title: 'Redução do Risco de Quedas e Lesões por Pressão (LPP)',
+        color: 'var(--chart-6)',
+        items: [
+          {
+            id: 'm6_1',
+            text: 'Escalas de risco de queda (ex.: Morse) e LPP (ex.: Braden) aplicadas na admissão e reavaliadas conforme protocolo.',
+            glosaImpact: 'Sem avaliação de risco documentada, eventos ocorridos tendem a ser classificados como falha assistencial.'
+          },
+          {
+            id: 'm6_2',
+            text: 'Medidas preventivas implantadas (grades elevadas, cama baixa, campainha ao alcance, mudança de decúbito).',
+            glosaImpact: 'Quedas com fratura geram exames, cirurgias e diárias extras sem reembolso da operadora.'
+          },
+          {
+            id: 'm6_3',
+            text: 'Integridade cutânea descrita na admissão (diferenciando lesão prévia comunitária vs. adquirida no hospital).',
+            glosaImpact: 'Sem registro admissional, o hospital assume o ônus de tratar lesões que já vieram de fora.'
+          },
+          {
+            id: 'm6_4',
+            text: 'Curativos especiais e coberturas com prescrição, justificativa clínica, dimensão da lesão e evolução registradas.',
+            glosaImpact: 'Coberturas de alto custo sem descrição da lesão/troca são glosadas com altíssima frequência.'
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      sector: 'Clínica Médica',
+      auditor: '',
+      date: new Date().toISOString().split('T')[0],
+      activeTab: 'all',
+      ncOnly: false,
+      answers: {}, // itemId: 'C' | 'NC' | 'NA'
+      notes: {}    // itemId: string
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    function computeStats() {
+      let total = 0;
+      let evaluated = 0;
+      let c = 0;
+      let nc = 0;
+      let na = 0;
+
+      const perGoal = {};
+
+      GOALS.forEach(g => {
+        let gEval = 0, gC = 0, gNC = 0, gNA = 0;
+        g.items.forEach(item => {
+          total++;
+          const ans = state.answers[item.id];
+          if (ans === 'C') { c++; gC++; evaluated++; gEval++; }
+          else if (ans === 'NC') { nc++; gNC++; evaluated++; gEval++; }
+          else if (ans === 'NA') { na++; gNA++; evaluated++; gEval++; }
+        });
+        const denom = gC + gNC;
+        perGoal[g.id] = {
+          total: g.items.length,
+          evaluated: gEval,
+          c: gC,
+          nc: gNC,
+          na: gNA,
+          pct: denom > 0 ? Math.round((gC / denom) * 100) : null
+        };
+      });
+
+      const denomAll = c + nc;
+      const pct = denomAll > 0 ? Math.round((c / denomAll) * 100) : 0;
+
+      return { total, evaluated, c, nc, na, pct, perGoal, hasApplicable: denomAll > 0 };
+    }
+
+    function renderHeaderKPIs(stats) {
+      document.getElementById('kpiEvaluated').textContent = stats.evaluated;
+      document.getElementById('kpiProgressBar').style.width = `${Math.round((stats.evaluated / stats.total) * 100)}%`;
+      document.getElementById('kpiC').textContent = stats.c;
+      document.getElementById('kpiNC').textContent = stats.nc;
+      document.getElementById('kpiGlosa').textContent = stats.nc;
+
+      const scoreEl = document.getElementById('headerScore');
+      const badgeEl = document.getElementById('headerBadge');
+
+      if (!stats.hasApplicable) {
+        scoreEl.textContent = '0%';
+        badgeEl.textContent = 'Pendente';
+        badgeEl.className = 'text-xs font-medium px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]';
+      } else {
+        scoreEl.textContent = `${stats.pct}%`;
+        if (stats.pct >= 90) {
+          badgeEl.textContent = 'Excelente';
+          badgeEl.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30';
+        } else if (stats.pct >= 70) {
+          badgeEl.textContent = 'Atenção';
+          badgeEl.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] border border-[var(--warning)]/30';
+        } else {
+          badgeEl.textContent = 'Crítico';
+          badgeEl.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/30';
+        }
+      }
+    }
+
+    function renderTabs(stats) {
+      const container = document.getElementById('tabsContainer');
+      const tabs = [
+        { id: 'all', label: 'Todas as 6 Metas' },
+        ...GOALS.map(g => {
+          const gs = stats.perGoal[g.id];
+          const suffix = gs.pct !== null ? ` (${gs.pct}%)` : '';
+          return { id: String(g.id), label: `${g.short}${suffix}`, nc: gs.nc };
+        })
+      ];
+
+      container.innerHTML = tabs.map(t => {
+        const active = String(state.activeTab) === t.id;
+        const ncDot = t.nc > 0
+          ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--error)] ml-1"></span>`
+          : '';
+        return `
+          <button
+            type="button"
+            data-tab="${t.id}"
+            data-active="${active}"
+            class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)] shrink-0 transition"
+          >
+            ${t.label}${ncDot}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderGoals(stats) {
+      const container = document.getElementById('goalsContainer');
+      const visibleGoals = state.activeTab === 'all'
+        ? GOALS
+        : GOALS.filter(g => String(g.id) === String(state.activeTab));
+
+      let anyVisible = false;
+
+      const html = visibleGoals.map(goal => {
+        const items = state.ncOnly
+          ? goal.items.filter(it => state.answers[it.id] === 'NC')
+          : goal.items;
+
+        if (items.length === 0) return '';
+        anyVisible = true;
+
+        const gs = stats.perGoal[goal.id];
+        const pctLabel = gs.pct !== null ? `${gs.pct}% conforme` : 'Não avaliada';
+
+        const itemsHtml = items.map(item => {
+          const val = state.answers[item.id] || '';
+          const note = state.notes[item.id] || '';
+          const isNC = val === 'NC';
+
+          return `
+            <div class="p-3.5 sm:p-4 space-y-2.5 border-t border-[var(--border)] ${isNC ? 'bg-[var(--error)]/5' : ''}">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0 flex-1">
+                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(item.text)}</p>
+                  <div class="flex items-start gap-1.5 text-xs ${isNC ? 'text-[var(--error)] font-medium' : 'text-[var(--muted-foreground)]'}">
+                    <span class="shrink-0">${isNC ? '⚠ Risco de glosa:' : 'Impacto na glosa:'}</span>
+                    <span>${escapeHtml(item.glosaImpact)}</span>
+                  </div>
+                </div>
+
+                <div class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Status do item">
+                  <button
+                    type="button"
+                    data-item="${item.id}"
+                    data-val="C"
+                    data-active="${val === 'C'}"
+                    class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]"
+                    title="Conforme"
+                  >C</button>
+                  <button
+                    type="button"
+                    data-item="${item.id}"
+                    data-val="NC"
+                    data-active="${val === 'NC'}"
+                    class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]"
+                    title="Não Conforme"
+                  >NC</button>
+                  <button
+                    type="button"
+                    data-item="${item.id}"
+                    data-val="NA"
+                    data-active="${val === 'NA'}"
+                    class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--secondary)]"
+                    title="Não se Aplica"
+                  >NA</button>
+                </div>
+              </div>
+
+              <input
+                type="text"
+                data-note="${item.id}"
+                value="${escapeHtml(note)}"
+                placeholder="${isNC ? 'Descreva a não conformidade e ação corretiva imediata...' : 'Observação ou evidência (opcional)...'}"
+                class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+              />
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-[var(--card)]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${goal.color};"></span>
+                <div class="min-w-0">
+                  <h2 class="text-sm font-semibold text-[var(--foreground)]">${goal.short} — ${goal.title}</h2>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                <span class="text-[var(--muted-foreground)] tabular-nums">${gs.evaluated}/${gs.total} avaliados</span>
+                <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium tabular-nums">
+                  ${pctLabel}
+                </span>
+              </div>
+            </div>
+            <div>${itemsHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      if (!anyVisible) {
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-1">
+            <p class="text-sm font-medium text-[var(--foreground)]">Nenhum item encontrado com o filtro atual.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Desmarque "Mostrar apenas Não Conformes (NC)" para visualizar todos os critérios.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.dataset.item;
+          const val = btn.dataset.val;
+          if (state.answers[itemId] === val) {
+            delete state.answers[itemId];
+          } else {
+            state.answers[itemId] = val;
+          }
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll('input[data-note]').forEach(input => {
+        input.addEventListener('input', () => {
+          state.notes[input.dataset.note] = input.value;
+          saveState();
+        });
+      });
+    }
+
+    function render() {
+      const stats = computeStats();
+      renderHeaderKPIs(stats);
+      renderTabs(stats);
+      renderGoals(stats);
+    }
+
+    function buildReportText() {
+      const stats = computeStats();
+      const lines = [
+        'RELATÓRIO DE AUDITORIA E SEGURANÇA DO PACIENTE (6 METAS OMS)',
+        '============================================================',
+        `Setor/Unidade: ${state.sector}`,
+        `Auditor(a): ${state.auditor || 'Não informado'}`,
+        `Data: ${state.date || 'Não informada'}`,
+        `Conformidade Geral: ${stats.hasApplicable ? stats.pct + '%' : 'N/A'} (${stats.c} C | ${stats.nc} NC | ${stats.na} NA)`,
+        `Itens Avaliados: ${stats.evaluated} de ${stats.total}`,
+        ''
+      ];
+
+      lines.push('RESUMO POR META:');
+      GOALS.forEach(g => {
+        const gs = stats.perGoal[g.id];
+        lines.push(`- ${g.short} (${g.title}): ${gs.pct !== null ? gs.pct + '%' : 'Não avaliada'} [${gs.c} C, ${gs.nc} NC, ${gs.na} NA]`);
+      });
+
+      const ncItems = [];
+      GOALS.forEach(g => {
+        g.items.forEach(item => {
+          if (state.answers[item.id] === 'NC') {
+            ncItems.push({ goal: g.short, text: item.text, glosa: item.glosaImpact, note: state.notes[item.id] || '' });
+          }
+        });
+      });
+
+      lines.push('');
+      if (ncItems.length > 0) {
+        lines.push(`NÃO CONFORMIDADES E ALERTAS DE GLOSA (${ncItems.length}):`);
+        ncItems.forEach((n, idx) => {
+          lines.push(`${idx + 1}. [${n.goal}] ${n.text}`);
+          lines.push(`   Risco de glosa: ${n.glosa}`);
+          if (n.note) lines.push(`   Observação/Ação: ${n.note}`);
+        });
+      } else {
+        lines.push('Nenhuma Não Conformidade (NC) registrada até o momento.');
+      }
+
+      return lines.join('\n');
+    }
+
+    function exportCSV() {
+      const rows = [
+        ['Meta', 'Título da Meta', 'Critério', 'Status', 'Impacto na Glosa', 'Observação']
+      ];
+      GOALS.forEach(g => {
+        g.items.forEach(item => {
+          rows.push([
+            g.short,
+            g.title,
+            item.text,
+            state.answers[item.id] || 'Não avaliado',
+            item.glosaImpact,
+            state.notes[item.id] || ''
+          ]);
+        });
+      });
+
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `checklist_auditoria_${state.date || 'seguranca'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    loadState();
+
+    const sectorSelect = document.getElementById('sectorSelect');
+    const auditorInput = document.getElementById('auditorInput');
+    const auditDate = document.getElementById('auditDate');
+    const filterNCOnly = document.getElementById('filterNCOnly');
+
+    sectorSelect.value = state.sector;
+    auditorInput.value = state.auditor;
+    auditDate.value = state.date;
+    filterNCOnly.checked = !!state.ncOnly;
+
+    sectorSelect.addEventListener('change', () => { state.sector = sectorSelect.value; saveState(); });
+    auditorInput.addEventListener('input', () => { state.auditor = auditorInput.value; saveState(); });
+    auditDate.addEventListener('change', () => { state.date = auditDate.value; saveState(); });
+    filterNCOnly.addEventListener('change', () => { state.ncOnly = filterNCOnly.checked; saveState(); render(); });
+
+    document.getElementById('btnMarkAllC').addEventListener('click', () => {
+      GOALS.forEach(g => g.items.forEach(it => { state.answers[it.id] = 'C'; }));
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.answers = {};
+      state.notes = {};
+      state.ncOnly = false;
+      filterNCOnly.checked = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+    const modal = document.getElementById('reportModal');
+    const reportText = document.getElementById('reportText');
+    const copyFeedback = document.getElementById('copyFeedback');
+
+    document.getElementById('btnReport').addEventListener('click', () => {
+      reportText.value = buildReportText();
+      copyFeedback.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btnCopyReport').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(reportText.value);
+      } catch (e) {
+        reportText.select();
+        document.execCommand('copy');
+      }
+      copyFeedback.classList.remove('hidden');
+      setTimeout(() => copyFeedback.classList.add('hidden'), 2000);
+    });
+
+    render();
+
+    // --- Proteção de Direitos Autorais (camada client-side) ---
+    (function () {
+      const lockEl = document.getElementById('securityLock');
+      const reasonEl = document.getElementById('securityReason');
+      const unlockBtn = document.getElementById('btnUnlockSecurity');
+
+      function lockAccess(reason) {
+        if (!lockEl || !reasonEl) return;
+        reasonEl.textContent = reason;
+        lockEl.classList.remove('hidden');
+        lockEl.classList.add('flex');
+      }
+
+      if (unlockBtn) {
+        unlockBtn.addEventListener('click', () => {
+          lockEl.classList.add('hidden');
+          lockEl.classList.remove('flex');
+        });
+      }
+
+      // Detecção básica de robôs / automação (webdriver)
+      if (navigator.webdriver) {
+        lockAccess('Acesso automatizado (robô/bot) detectado. Este conteúdo é protegido por direitos autorais de Amanda Pimentel.');
+      }
+
+      // Bloqueia botão direito fora de campos de texto
+      document.addEventListener('contextmenu', (e) => {
+        if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+          e.preventDefault();
+          lockAccess('Tentativa de abrir o menu de contexto / inspecionar conteúdo não autorizada.');
+        }
+      });
+
+      // Bloqueia cópia/recorte/arrasto fora do relatório e campos editáveis
+      ['copy', 'cut', 'dragstart'].forEach(evt => {
+        document.addEventListener(evt, (e) => {
+          const isField = ['INPUT', 'TEXTAREA'].includes(e.target.tagName);
+          if (!isField) {
+            e.preventDefault();
+            lockAccess('Tentativa de cópia do conteúdo protegida por direitos autorais (© 2026 Amanda Pimentel).');
+          }
+        });
+      });
+
+      // Bloqueia atalhos comuns de inspeção, código-fonte e salvamento
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+        const blockedShortcut =
+          e.key === 'F12' ||
+          (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+          (ctrlOrMeta && ['u', 's'].includes(key));
+
+        if (blockedShortcut) {
+          e.preventDefault();
+          lockAccess('Tentativa de visualizar ou salvar o código-fonte bloqueada.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
