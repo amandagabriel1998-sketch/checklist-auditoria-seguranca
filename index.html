@@ -133,7 +133,7 @@
       </div>
 
       <!-- Context Fields -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--border)]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[var(--border)]">
         <label class="block space-y-1">
           <span class="text-xs font-medium text-[var(--muted-foreground)]">Setor / Unidade Auditada</span>
           <select id="sectorSelect" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]">
@@ -144,6 +144,10 @@
             <option value="Maternidade / Pediatria">Maternidade / Pediatria</option>
             <option value="Ambulatório / Diagnóstico">Ambulatório / Diagnóstico</option>
           </select>
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Cód. Paciente / Prontuário (LGPD)</span>
+          <input id="patientCodeInput" type="text" placeholder="Ex.: P-001 (sem nome completo)" class="w-full rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs sm:text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
         </label>
         <label class="block space-y-1">
           <span class="text-xs font-medium text-[var(--muted-foreground)]">Auditor(a) / Estudante</span>
@@ -212,6 +216,9 @@
           <button id="btnExportCSV" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]">
             Exportar CSV
           </button>
+          <button id="btnSaveAudit" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold accent-badge hover:opacity-90">
+            + Salvar nas Métricas
+          </button>
           <button id="btnReport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
             Gerar Relatório
           </button>
@@ -223,6 +230,36 @@
     <main id="goalsContainer" class="space-y-4">
       <!-- Goal cards rendered by JS -->
     </main>
+
+    <!-- Metrics Dashboard (Acumulado por Paciente) -->
+    <section id="metricsSection" class="bg-[var(--card)] border border-[var(--border)] accent-top-border rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-[#000000]">Painel de Métricas Acumuladas</h2>
+            <span id="metricsCountBadge" class="text-xs px-2 py-0.5 rounded-full accent-badge tabular-nums">0 pacientes</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Salve cada auditoria realizada para acompanhar a taxa de atendimento de cada uma das 6 Metas ao longo do tempo.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnExportMetricsCSV" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] hover:bg-[var(--secondary)]">
+            Exportar Métricas CSV
+          </button>
+          <button id="btnClearMetrics" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] text-[var(--error)] border border-[var(--border)] hover:bg-[var(--error)]/10">
+            Limpar Histórico
+          </button>
+        </div>
+      </div>
+
+      <div id="metricsFeedback" class="hidden text-xs font-medium px-3 py-2 rounded-lg bg-[#f7d101]/25 text-[#050a30] border border-[#f7d101]"></div>
+
+      <div id="metricsContent" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
 
     <!-- Quick Guide: Lógica Zero Glosa -->
     <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
@@ -891,7 +928,239 @@
       setTimeout(() => copyFeedback.classList.add('hidden'), 2000);
     });
 
+    // --- Métricas Acumuladas por Paciente / Meta ---
+    const METRICS_KEY = 'checklist_auditoria_metricas_v1';
+    const patientCodeInput = document.getElementById('patientCodeInput');
+    const metricsFeedback = document.getElementById('metricsFeedback');
+    const metricsCountBadge = document.getElementById('metricsCountBadge');
+    const metricsContent = document.getElementById('metricsContent');
+
+    let auditsHistory = [];
+    try {
+      const savedMetrics = localStorage.getItem(METRICS_KEY);
+      if (savedMetrics) auditsHistory = JSON.parse(savedMetrics) || [];
+    } catch (e) {
+      auditsHistory = [];
+    }
+
+    function saveMetrics() {
+      try {
+        localStorage.setItem(METRICS_KEY, JSON.stringify(auditsHistory));
+      } catch (e) {}
+    }
+
+    function showMetricsFeedback(msg) {
+      metricsFeedback.textContent = msg;
+      metricsFeedback.classList.remove('hidden');
+      setTimeout(() => metricsFeedback.classList.add('hidden'), 3500);
+    }
+
+    function renderMetrics() {
+      const count = auditsHistory.length;
+      metricsCountBadge.textContent = count === 1 ? '1 paciente' : `${count} pacientes`;
+
+      if (count === 0) {
+        metricsContent.innerHTML = `
+          <div class="p-6 rounded-lg bg-[var(--background)] border border-dashed border-[var(--border)] text-center space-y-1">
+            <p class="text-xs sm:text-sm font-medium text-[var(--foreground)]">Nenhuma auditoria salva nas métricas ainda.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Avalie os itens do paciente atual e clique em <strong>+ Salvar nas Métricas</strong> para acompanhar o desempenho de cada Meta.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const goalAgg = GOALS.map(g => ({ id: g.id, short: g.short, title: g.title, c: 0, nc: 0, na: 0 }));
+      let totalC = 0, totalNC = 0;
+
+      auditsHistory.forEach(entry => {
+        goalAgg.forEach(ga => {
+          const gs = entry.perGoal && entry.perGoal[ga.id];
+          if (gs) {
+            ga.c += gs.c || 0;
+            ga.nc += gs.nc || 0;
+            ga.na += gs.na || 0;
+            totalC += gs.c || 0;
+            totalNC += gs.nc || 0;
+          }
+        });
+      });
+
+      const overallDenom = totalC + totalNC;
+      const overallPct = overallDenom > 0 ? Math.round((totalC / overallDenom) * 100) : 0;
+
+      const barsHtml = goalAgg.map(ga => {
+        const denom = ga.c + ga.nc;
+        const pct = denom > 0 ? Math.round((ga.c / denom) * 100) : null;
+        let statusLabel = 'Sem dados';
+        let barColor = 'var(--border)';
+        let badgeStyle = 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--border)]';
+
+        if (pct !== null) {
+          if (pct >= 90) {
+            statusLabel = 'Atendida';
+            barColor = 'var(--success)';
+            badgeStyle = 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30';
+          } else if (pct >= 70) {
+            statusLabel = 'Atenção';
+            barColor = '#f7d101';
+            badgeStyle = 'bg-[#f7d101] text-[#050a30] border-[#050a30] font-bold';
+          } else {
+            statusLabel = 'Crítica';
+            barColor = 'var(--error)';
+            badgeStyle = 'bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/30';
+          }
+        }
+
+        return `
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-semibold text-[#000000] min-w-0">${ga.short} — ${ga.title}</div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[var(--muted-foreground)] tabular-nums">${ga.c} C | ${ga.nc} NC | ${ga.na} NA</span>
+                <span class="px-2 py-0.5 rounded-full border ${badgeStyle} tabular-nums">${pct !== null ? pct + '%' : '—'} • ${statusLabel}</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden border border-[var(--border)]">
+              <div class="h-full transition-all duration-300" style="width: ${pct !== null ? pct : 0}%; background-color: ${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const historyRows = auditsHistory.slice().reverse().map((entry, idx) => {
+        const realIdx = auditsHistory.length - 1 - idx;
+        return `
+          <tr class="border-t border-[var(--border)] text-xs">
+            <td class="py-2 pr-3 font-medium text-[#000000]">${escapeHtml(entry.patientCode)}</td>
+            <td class="py-2 pr-3 text-[var(--muted-foreground)]">${escapeHtml(entry.sector)}</td>
+            <td class="py-2 pr-3 text-[var(--muted-foreground)] tabular-nums">${escapeHtml(entry.date)}</td>
+            <td class="py-2 pr-3 font-bold tabular-nums text-[#050a30]">${entry.pct}%</td>
+            <td class="py-2 pr-3 tabular-nums text-[var(--muted-foreground)]">${entry.c} C / ${entry.nc} NC</td>
+            <td class="py-2 text-right">
+              <button type="button" data-del-audit="${realIdx}" class="text-[var(--error)] hover:underline font-medium">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      metricsContent.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Total de Pacientes Auditados</span>
+            <div class="text-xl font-bold tabular-nums text-[#000000]">${count}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Conformidade Média Acumulada</span>
+            <div class="text-xl font-bold tabular-nums text-[#050a30]">${overallPct}%</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Total de Não Conformidades (Glosa)</span>
+            <div class="text-xl font-bold tabular-nums text-[var(--error)]">${totalNC}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Desempenho por Meta (Meta ≥ 90% = Atendida)</h3>
+          ${barsHtml}
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Histórico de Auditorias Salvas</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-xs text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <th class="py-1.5 pr-3">Paciente</th>
+                  <th class="py-1.5 pr-3">Setor</th>
+                  <th class="py-1.5 pr-3">Data</th>
+                  <th class="py-1.5 pr-3">Conformidade</th>
+                  <th class="py-1.5 pr-3">Resumo</th>
+                  <th class="py-1.5 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody>${historyRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      metricsContent.querySelectorAll('button[data-del-audit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delAudit);
+          auditsHistory.splice(idx, 1);
+          saveMetrics();
+          renderMetrics();
+        });
+      });
+    }
+
+    document.getElementById('btnSaveAudit').addEventListener('click', () => {
+      const stats = computeStats();
+      if (stats.evaluated === 0) {
+        showMetricsFeedback('Avalie pelo menos 1 item antes de salvar nas métricas.');
+        return;
+      }
+      const nextNum = auditsHistory.length + 1;
+      const code = (patientCodeInput.value || '').trim() || `Paciente #${nextNum}`;
+      auditsHistory.push({
+        patientCode: code,
+        sector: state.sector,
+        auditor: state.auditor || 'Não informado',
+        date: state.date || new Date().toISOString().split('T')[0],
+        c: stats.c,
+        nc: stats.nc,
+        na: stats.na,
+        pct: stats.hasApplicable ? stats.pct : 0,
+        perGoal: stats.perGoal
+      });
+      saveMetrics();
+      patientCodeInput.value = '';
+      renderMetrics();
+      showMetricsFeedback(`Auditoria de "${code}" salva nas métricas! (${stats.pct}% de conformidade).`);
+      document.getElementById('metricsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('btnClearMetrics').addEventListener('click', () => {
+      if (auditsHistory.length === 0) return;
+      auditsHistory = [];
+      saveMetrics();
+      renderMetrics();
+      showMetricsFeedback('Histórico de métricas limpo.');
+    });
+
+    document.getElementById('btnExportMetricsCSV').addEventListener('click', () => {
+      if (auditsHistory.length === 0) {
+        showMetricsFeedback('Salve pelo menos 1 auditoria para exportar as métricas.');
+        return;
+      }
+      const rows = [
+        ['Paciente/Cód.', 'Setor', 'Auditor', 'Data', 'Conformidade (%)', 'Total C', 'Total NC', 'Total NA',
+         'Meta 1 (%)', 'Meta 2 (%)', 'Meta 3 (%)', 'Meta 4 (%)', 'Meta 5 (%)', 'Meta 6 (%)']
+      ];
+      auditsHistory.forEach(entry => {
+        const gPcts = GOALS.map(g => {
+          const gs = entry.perGoal && entry.perGoal[g.id];
+          return gs && gs.pct !== null ? gs.pct : '';
+        });
+        rows.push([
+          entry.patientCode, entry.sector, entry.auditor, entry.date,
+          entry.pct, entry.c, entry.nc, entry.na, ...gPcts
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `metricas_auditoria_6_metas_${state.date || 'consolidado'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
     render();
+    renderMetrics();
 
     // --- Proteção de Direitos Autorais (camada client-side) ---
     (function () {
