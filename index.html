@@ -7,6 +7,14 @@
   <meta name="copyright" content="© 2026 Amanda Pimentel. Todos os direitos reservados." />
   <meta name="robots" content="noai, noimageai, noindex, nofollow" />
   <title>Checklist de Auditoria e Segurança do Paciente</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KBZF6HCLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0KBZF6HCLP');
+  </script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -295,13 +303,16 @@
             Gostou de treinar por aqui? Esse checklist é feito com muito carinho para ajudar estudantes e profissionais de Enfermagem. Se quiser contribuir com um cafezinho via Pix para manter o site no ar e trazer novos conteúdos, eu agradeço de coração! 💛
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <a
-              href="apoie.html"
-              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#f7d101] text-[#050a30] border-2 border-[#050a30] hover:opacity-90 transition"
+            <button
+              id="btnTogglePix"
+              type="button"
+              aria-expanded="false"
+              aria-controls="pix-support-card"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#f7d101] text-[#050a30] border-2 border-[#050a30] hover:opacity-90 transition cursor-pointer"
             >
               <span>☕</span>
               <span>Apoie este projeto</span>
-            </a>
+            </button>
             <a
               href="https://wa.me/5521984276457"
               target="_blank"
@@ -311,6 +322,50 @@
               <span>💬</span>
               <span>Sugestões no WhatsApp: (21) 98427-6457</span>
             </a>
+          </div>
+
+          <!-- Expandable Pix Support Card -->
+          <div
+            id="pix-support-card"
+            class="overflow-hidden transition-all duration-300 ease-in-out"
+            style="max-height: 0; opacity: 0;"
+          >
+            <div class="mt-4 pt-5 border-t-2 border-dashed border-[#c7d2ee] space-y-4">
+              <div class="mx-auto w-52 sm:w-60 p-3 rounded-2xl bg-[#f4f6fc] border-2 border-dashed border-[#c7d2ee]">
+                <img
+                  src="pix-qr.png"
+                  alt="QR Code Pix — Amanda Gabriel Pimentel"
+                  class="w-full h-auto rounded-lg bg-white p-1"
+                />
+              </div>
+
+              <div class="space-y-2 max-w-md mx-auto">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#2b325c]">
+                  Chave Aleatória Pix
+                </p>
+                <div class="w-full rounded-xl bg-[#eef2fc] border border-[#c7d2ee] px-3 py-2.5">
+                  <code id="inlinePixKey" class="text-xs sm:text-sm font-mono font-bold text-[#050a30] break-all select-all">6b5f0742-540c-4895-bf3c-496ab88f7b6d</code>
+                </div>
+              </div>
+
+              <div class="text-xs sm:text-sm text-[#2b325c] space-y-1">
+                <p><strong class="text-[#000000]">Favorecida:</strong> AMANDA GABRIEL PIMENTEL</p>
+                <p><strong class="text-[#000000]">Identificação:</strong> Site Educacional da Amanda Pimentel</p>
+              </div>
+
+              <div class="flex flex-col items-center gap-2">
+                <button
+                  id="btnCopyInlinePix"
+                  type="button"
+                  class="w-full max-w-xs py-2.5 px-4 rounded-xl text-sm font-extrabold bg-[#f7d101] text-[#050a30] border-2 border-[#050a30] hover:opacity-90 transition cursor-pointer"
+                >
+                  Copiar Chave Pix
+                </button>
+                <p id="inlinePixCopyMsg" class="hidden text-xs font-bold text-[#0f7a3d]">
+                  Chave Pix copiada com sucesso! Muito obrigada pelo apoio.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
         <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-white border border-[#d7def0] rounded-2xl px-5 py-2.5 shadow-sm">
@@ -1282,6 +1337,55 @@
           lockAccess('Tentativa de visualizar ou salvar o código-fonte bloqueada.');
         }
       });
+    })();
+
+    // --- Expansão vertical do card Pix (#pix-support-card) ---
+    (function () {
+      const btnToggle = document.getElementById('btnTogglePix');
+      const card = document.getElementById('pix-support-card');
+      const btnCopy = document.getElementById('btnCopyInlinePix');
+      const copyMsg = document.getElementById('inlinePixCopyMsg');
+      const keyEl = document.getElementById('inlinePixKey');
+
+      if (btnToggle && card) {
+        btnToggle.addEventListener('click', () => {
+          const isOpen = btnToggle.getAttribute('aria-expanded') === 'true';
+          if (isOpen) {
+            card.style.maxHeight = '0px';
+            card.style.opacity = '0';
+            btnToggle.setAttribute('aria-expanded', 'false');
+          } else {
+            card.style.maxHeight = card.scrollHeight + 40 + 'px';
+            card.style.opacity = '1';
+            btnToggle.setAttribute('aria-expanded', 'true');
+            setTimeout(() => {
+              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 150);
+          }
+        });
+      }
+
+      if (btnCopy && keyEl) {
+        btnCopy.addEventListener('click', async () => {
+          const pixKey = keyEl.textContent.trim();
+          try {
+            await navigator.clipboard.writeText(pixKey);
+          } catch (e) {
+            const temp = document.createElement('textarea');
+            temp.value = pixKey;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+          if (copyMsg) copyMsg.classList.remove('hidden');
+          btnCopy.textContent = 'Chave Copiada ✓';
+          setTimeout(() => {
+            btnCopy.textContent = 'Copiar Chave Pix';
+            if (copyMsg) copyMsg.classList.add('hidden');
+          }, 3000);
+        });
+      }
     })();
   </script>
 </body>
