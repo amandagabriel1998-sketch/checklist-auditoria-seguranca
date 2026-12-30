@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Amanda Gabriel Pimentel" />
+  <meta name="copyright" content="© 2026 Amanda Gabriel • Curso Heros — Todos os direitos reservados." />
+  <meta name="robots" content="noai, noimageai, noindex, nofollow" />
+  <title>Gerador de Anotação Blindada (Anti-Glosa) — Curso Heros</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-0KBZF6HCLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0KBZF6HCLP');
+  </script>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f4f6fc;
+      --card: #ffffff;
+      --foreground: #050a30;
+      --muted-foreground: #2b325c;
+      --border: #d7def0;
+      --primary: #050a30;
+      --accent: #f7d101;
+      --success: #0f7a3d;
+      --error: #b42318;
+    }
+    html, body {
+      font-family: "Open Sans", Arial, sans-serif;
+      background-color: #f4f6fc;
+      color: #050a30;
+    }
+    h1, h2, h3, strong {
+      color: #000000;
+    }
+  </style>
+</head>
+<body class="bg-[#f4f6fc] text-[#050a30] antialiased p-4 sm:p-6 min-h-screen">
+  <div class="max-w-4xl mx-auto space-y-5">
+
+    <!-- Top Nav -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <a
+        href="index.html"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#050a30] border border-[#c7d2ee] hover:bg-[#eef2fc] transition shadow-sm"
+      >
+        <span>←</span>
+        <span>Voltar ao Checklist de Auditoria</span>
+      </a>
+      <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-[#f7d101] text-[#050a30] border border-[#050a30]">
+        Anti-Glosa • Curso Heros
+      </span>
+    </div>
+
+    <!-- Main Generator Card -->
+    <section class="bg-white border-2 border-[#050a30] rounded-2xl overflow-hidden shadow-md">
+      <div class="px-5 py-4 sm:px-6 sm:py-5 space-y-1" style="background:#050a30; border-bottom:5px solid #f7d101;">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white" style="color:#ffffff;">
+          🛡 Gerador de "Anotação Blindada"
+        </h1>
+        <p class="text-xs sm:text-sm text-[#dbe4ff]">
+          Selecione o procedimento realizado, preencha os dados essenciais e copie o texto-modelo completo com tudo que a auditoria hospitalar cobra para evitar glosa.
+        </p>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-6" style="background:#f8faff;">
+        <!-- Passo 1 -->
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#050a30] text-[#f7d101] text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+            <h2 class="text-sm font-bold text-[#000000]">Escolha o procedimento realizado</h2>
+          </div>
+          <div id="abProcButtons" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="space-y-3 pt-4 border-t border-[#d7def0]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#050a30] text-[#f7d101] text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+              <h2 class="text-sm font-bold text-[#000000]">Preencha os itens obrigatórios</h2>
+            </div>
+            <button id="btnAbClear" type="button" class="text-xs font-bold text-[#b42318] hover:underline cursor-pointer">
+              Limpar campos
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Data / Hora do Registro</span>
+              <input id="abDateTime" type="text" placeholder="Ex.: 30/12/2026 14:20" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Categoria Profissional</span>
+              <select id="abRole" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]">
+                <option value="Enfermeiro(a)">Enfermeiro(a)</option>
+                <option value="Técnico(a) de Enfermagem">Técnico(a) de Enfermagem</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Nº COREN / Assinatura</span>
+              <input id="abCoren" type="text" placeholder="Ex.: COREN-RJ 000000" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]" />
+            </label>
+          </div>
+
+          <div id="abDynamicFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Dynamic procedure fields rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="space-y-3 pt-4 border-t border-[#d7def0]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#f7d101] text-[#050a30] border border-[#050a30] text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+              <h2 class="text-sm font-bold text-[#000000]">Sua Anotação Blindada (pronta para copiar)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="abCopyFeedback" class="hidden text-xs font-bold text-[#0f7a3d]">Copiada! ✓</span>
+              <button id="btnAbCopy" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#f7d101] text-[#050a30] border-2 border-[#050a30] hover:opacity-90 cursor-pointer">
+                Copiar Anotação Blindada
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="abOutput"
+            rows="6"
+            class="w-full rounded-xl bg-white border-2 border-[#050a30] p-3.5 text-xs sm:text-sm text-[#050a30] leading-relaxed focus:outline-none"
+          ></textarea>
+
+          <div class="p-3.5 rounded-lg space-y-1.5" style="background:#fff8d6; border-left:4px solid #f7d101;">
+            <p class="text-xs font-extrabold text-[#050a30]">🛡 O que a auditoria verifica aqui (para evitar glosa):</p>
+            <ul id="abAuditTips" class="text-xs text-[#050a30] list-disc pl-5 space-y-0.5"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Author & Copyright Footer -->
+    <footer class="pt-2 flex flex-col items-center gap-3 text-center">
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-white border border-[#d7def0] rounded-2xl px-5 py-2.5 shadow-sm">
+        <img src="data:image/png;base64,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" alt="enfamandapimentel | Enfermagem com Amanda" class="h-10 w-auto rounded-lg" />
+        <div class="text-left leading-tight">
+          <p class="text-xs sm:text-sm font-bold text-[#000000]">Desenvolvido por Amanda Gabriel • Curso Heros</p>
+          <p class="text-xs text-[#2b325c]">Projeto educativo de Enfermagem</p>
+        </div>
+      </div>
+      <p class="text-xs text-[#2b325c] max-w-2xl leading-relaxed">
+        © 2026 Amanda Gabriel • Curso Heros — Todos os direitos reservados. É proibida a cópia, reprodução, modificação ou redistribuição total ou parcial deste conteúdo sem autorização expressa da autora.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const PROCEDURES = [
+      {
+        id: 'curativo',
+        label: 'Troca de Curativo',
+        fields: [
+          { id: 'local', label: 'Local / Lateralidade da Lesão', placeholder: 'Ex.: Região sacral / trocânter D' },
+          { id: 'aspecto', label: 'Aspecto / Estadiamento e Dimensões', placeholder: 'Ex.: LPP estágio 2, 3x2 cm, tecido de granulação' },
+          { id: 'exsudato', label: 'Exsudato / Odor / Sinais Flogísticos', placeholder: 'Ex.: Pouco seroso, sem odor, sem sinais flogísticos' },
+          { id: 'cobertura', label: 'Solução de Limpeza e Cobertura Utilizada', placeholder: 'Ex.: SF 0,9% morno + placa de hidrocoloide' },
+          { id: 'tolerancia', label: 'Tolerância do Paciente / Próxima Troca', placeholder: 'Ex.: Bem tolerado; próxima troca em 72h ou s/n' }
+        ],
+        tips: [
+          'Sempre registrar local, lateralidade, dimensões e aspecto do leito da ferida.',
+          'Especificar a cobertura especial usada (cobertura sem descrição clínica é glosada com frequência).',
+          'Informar sinais flogísticos, exsudato e se o paciente tolerou o procedimento.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente à beira-leito (pulseira com 2 identificadores). Realizada higienização das mãos e troca de curativo em ${d.local || '[LOCAL/LATERALIDADE]'}, com técnica asséptica. Lesão apresenta ${d.aspecto || '[ESTADIAMENTO/DIMENSÕES]'}, com exsudato ${d.exsudato || '[ASPECTO/ODOR/SINAIS FLOGÍSTICOS]'}. Efetuada limpeza e aplicada cobertura: ${d.cobertura || '[SOLUÇÃO + COBERTURA UTILIZADA]'}. Procedimento ${d.tolerancia || '[TOLERÂNCIA E PREVISÃO DE PRÓXIMA TROCA]'}. Registrado consumo conforme prescrição. ${role} — ${coren}.`
+      },
+      {
+        id: 'avp',
+        label: 'Cateter Venoso Periférico (AVP)',
+        fields: [
+          { id: 'calibre', label: 'Calibre do Dispositivo', placeholder: 'Ex.: Jelco 20G / 22G' },
+          { id: 'sitio', label: 'Veia / Membro / Lateralidade', placeholder: 'Ex.: Dorso da mão E / antebraço D' },
+          { id: 'tentativas', label: 'Nº de Tentativas e Permeabilidade', placeholder: 'Ex.: 1ª tentativa, retorno venoso positivo' },
+          { id: 'fixacao', label: 'Curativo / Fixação e Datado', placeholder: 'Ex.: Filme transparente estéril, datado e identificado' },
+          { id: 'reacao', label: 'Queixas / Sinais de Flebite', placeholder: 'Ex.: Sem dor, edema ou eritema; orientado paciente' }
+        ],
+        tips: [
+          'Informar calibre do jelco/escalpe, sítio anatômico e número de tentativas (justifica insumos extras).',
+          'Registrar teste de permeabilidade, fixação estéril e etiqueta com data/hora/profissional.',
+          'Documentar ausência de sinais flogísticos para prevenir glosa por evento adverso.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente à beira-leito e higienizadas as mãos. Realizada punção venosa periférica com dispositivo ${d.calibre || '[CALIBRE]'} em ${d.sitio || '[VEIA/MEMBRO/LATERALIDADE]'}, técnica asséptica (antissepsia com álcool 70%/clorexidina), sucesso em ${d.tentativas || '[Nº TENTATIVAS / RETORNO VENOSO]'}. Fixado com ${d.fixacao || '[CURATIVO/FIXAÇÃO E DATA]'}. Testada permeabilidade com flush de SF 0,9%, sem extravasamento. ${d.reacao || '[AUSÊNCIA DE SINAIS DE FLEBITE / ORIENTAÇÕES]'}. ${role} — ${coren}.`
+      },
+      {
+        id: 'svd',
+        label: 'Sondagem Vesical (SVD)',
+        fields: [
+          { id: 'indicacao', label: 'Indicação Clínica (Prescrição)', placeholder: 'Ex.: Balanço hídrico rigoroso / retenção urinária' },
+          { id: 'sonda', label: 'Tipo, Calibre e Sistema Fechado', placeholder: 'Ex.: Sonda Foley 16Fr, 2 vias, sistema fechado' },
+          { id: 'balonete', label: 'Insuflação do Balonete (mL)', placeholder: 'Ex.: 10 mL de água destilada' },
+          { id: 'diurese', label: 'Aspecto e Volume Inicial da Diurese', placeholder: 'Ex.: 300 mL, amarelo-citrino, límpida' },
+          { id: 'fixacao', label: 'Fixação / Bolsa Coletora', placeholder: 'Ex.: Fixada em face interna da coxa, bolsa abaixo do nível da bexiga' }
+        ],
+        tips: [
+          'Justificar sempre a indicação clínica (bundle ITU/SVD exige necessidade documentada).',
+          'Registrar calibre, sistema fechado, volume do balonete e volume/aspecto inicial da urina.',
+          'Citar técnica estéril, fixação adequada e posicionamento da bolsa coletora.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente e prescrição médica (indicação: ${d.indicacao || '[INDICAÇÃO CLÍNICA]'}). Higienizadas as mãos e realizada sondagem vesical de demora com técnica rigorosamente asséptica e kit estéril, utilizando ${d.sonda || '[TIPO/CALIBRE/SISTEMA FECHADO]'}. Balonete insuflado com ${d.balonete || '[VOLUME EM ML]'}. Drenagem imediata de ${d.diurese || '[VOLUME E ASPECTO DA DIURESE]'}. ${d.fixacao || '[FIXAÇÃO E POSICIONAMENTO DA BOLSA]'}. Procedimento bem tolerado, sem intercorrências. ${role} — ${coren}.`
+      },
+      {
+        id: 'aspiracao',
+        label: 'Aspiração de Vias Aéreas',
+        fields: [
+          { id: 'via', label: 'Via / Sistema (TOT, TQT, Aberto/Fechado)', placeholder: 'Ex.: TOT nº 7,5, sistema aberto estéril' },
+          { id: 'indicacao', label: 'Indicação Clínica', placeholder: 'Ex.: Queda de SpO2 / ruídos adventícios / secreção visível' },
+          { id: 'secrecao', label: 'Quantidade, Cor e Aspecto da Secreção', placeholder: 'Ex.: Moderada quantidade, amarelada, fluída' },
+          { id: 'ssvv', label: 'SpO2 e FC Antes → Depois', placeholder: 'Ex.: SpO2 90% → 97%, FC 98 → 92 bpm' },
+          { id: 'intercorrencia', label: 'Tolerância / Intercorrências', placeholder: 'Ex.: Bem tolerado, sem broncoespasmo ou sangramento' }
+        ],
+        tips: [
+          'Evitar anotações genéricas: descrever cor, aspecto e quantidade da secreção.',
+          'Registrar parâmetros vitais (SpO2/FC) antes e após comprova a necessidade clínica do procedimento.',
+          'Informar o tipo de sistema utilizado (sonda estéril / sistema fechado) para respaldo de insumos.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente, higienizadas as mãos e utilizados EPIs completos. Realizada aspiração de vias aéreas em ${d.via || '[VIA/SISTEMA]'}, indicada por ${d.indicacao || '[INDICAÇÃO CLÍNICA]'}, com técnica asséptica e pré-oxigenação. Aspirada secreção em ${d.secrecao || '[QUANTIDADE/COR/ASPECTO]'}. Parâmetros: ${d.ssvv || '[SPO2 E FC ANTES -> DEPOIS]'}. ${d.intercorrencia || '[TOLERÂNCIA / SEM INTERCORRÊNCIAS]'}. ${role} — ${coren}.`
+      },
+      {
+        id: 'mav',
+        label: 'Medicação Alta Vigilância (MAV)',
+        fields: [
+          { id: 'medicamento', label: 'Medicamento, Dose, Via e Diluição', placeholder: 'Ex.: Insulina regular 6 UI SC / Heparina 5.000 UI SC' },
+          { id: 'dupla', label: 'Dupla Checagem Independente (Nome/COREN)', placeholder: 'Ex.: Conferido com Enf. João Silva COREN-RJ 123456' },
+          { id: 'alergia', label: 'Verificação de Alergias', placeholder: 'Ex.: Sem alergias medicamentosas conhecidas' },
+          { id: 'local', label: 'Sítio / Velocidade de Infusão', placeholder: 'Ex.: Abdome periumbilical E / em BIC 10 mL/h' },
+          { id: 'monitorizacao', label: 'Parâmetro Pós-Administração', placeholder: 'Ex.: Glicemia capilar 210 mg/dL; reavaliar em 1h' }
+        ],
+        tips: [
+          'Medicamento de Alta Vigilância (MAV) exige registro explícito de dupla checagem independente.',
+          'Dose, via, diluente, velocidade e verificação de alergia evitam erro grave e glosa técnica.',
+          'Anotar o parâmetro monitorado (ex.: glicemia, PA, FR, dor) após a administração.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente (2 identificadores) e checados os 9 Certos. Alergias verificadas (${d.alergia || '[STATUS DE ALERGIAS]'}). Realizada dupla checagem independente (${d.dupla || '[NOME/COREN DA DUPLA CHECAGEM]'}). Administrado ${d.medicamento || '[MEDICAMENTO/DOSE/VIA/DILUIÇÃO]'} em ${d.local || '[SÍTIO/VELOCIDADE]'}. Monitorização e reavaliação: ${d.monitorizacao || '[PARÂMETROS CLÍNICOS]'}. Sem reações adversas imediatas. ${role} — ${coren}.`
+      },
+      {
+        id: 'sonda',
+        label: 'Sonda Enteral / Gástrica (SNG/SNE)',
+        fields: [
+          { id: 'tipo', label: 'Tipo, Calibre e Narina', placeholder: 'Ex.: SNE Dobbhoff 12Fr em narina D' },
+          { id: 'fixacao', label: 'Marcação da Fixação (cm)', placeholder: 'Ex.: Fixada na marca 62 cm com fita hipoalergênica' },
+          { id: 'teste', label: 'Confirmação de Posicionamento', placeholder: 'Ex.: Aguardando RX de controle / RX confirmado em duodeno' },
+          { id: 'liberacao', label: 'Liberação de Dieta / Medicação', placeholder: 'Ex.: Liberada dieta apenas após laudo médico de RX' },
+          { id: 'tolerancia', label: 'Intercorrências / Tolerância', placeholder: 'Ex.: Sem náuseas, vômitos ou epistaxe' }
+        ],
+        tips: [
+          'Sempre registrar a marcação em cm na asa do nariz (previne deslocamento não percebido).',
+          'Em SNE, dieta e medicamentos só devem ser liberados após confirmação por RX — registre isso!',
+          'Especificar calibre e tipo de sonda para respaldo de cobrança de material especial.'
+        ],
+        build: (d, dt, role, coren) =>
+          `${dt} — Conferida identidade do paciente, prescrição médica e higienizadas as mãos. Realizada passagem de ${d.tipo || '[TIPO/CALIBRE/NARINA]'}, fixada com segurança na marca ${d.fixacao || '[MARCAÇÃO EM CM]'}. Posicionamento: ${d.teste || '[MÉTODO DE CONFIRMAÇÃO]'}. Conduta: ${d.liberacao || '[STATUS DE LIBERAÇÃO DE DIETA/MEDICAÇÃO]'}. ${d.tolerancia || '[TOLERÂNCIA / SEM INTERCORRÊNCIAS]'}. ${role} — ${coren}.`
+      }
+    ];
+
+    const procBtnsEl = document.getElementById('abProcButtons');
+    const dynFieldsEl = document.getElementById('abDynamicFields');
+    const dtEl = document.getElementById('abDateTime');
+    const roleEl = document.getElementById('abRole');
+    const corenEl = document.getElementById('abCoren');
+    const outEl = document.getElementById('abOutput');
+    const tipsEl = document.getElementById('abAuditTips');
+    const copyBtn = document.getElementById('btnAbCopy');
+    const copyFb = document.getElementById('abCopyFeedback');
+    const clearBtn = document.getElementById('btnAbClear');
+
+    let activeProcId = PROCEDURES[0].id;
+    let fieldValues = {};
+
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    dtEl.value = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    function getActiveProc() {
+      return PROCEDURES.find(p => p.id === activeProcId) || PROCEDURES[0];
+    }
+
+    function updateOutput() {
+      const proc = getActiveProc();
+      const dt = dtEl.value.trim() || '[DATA/HORA]';
+      const role = roleEl.value;
+      const coren = corenEl.value.trim() || '[COREN]';
+      outEl.value = proc.build(fieldValues, dt, role, coren);
+    }
+
+    function renderAb() {
+      const proc = getActiveProc();
+
+      procBtnsEl.innerHTML = PROCEDURES.map(p => {
+        const active = p.id === activeProcId;
+        return `
+          <button
+            type="button"
+            data-ab-proc="${p.id}"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
+              active
+                ? 'bg-[#f7d101] text-[#050a30] border-[#050a30]'
+                : 'bg-white text-[#050a30] border-[#c7d2ee] hover:bg-[#eef2fc]'
+            }"
+          >
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+
+      procBtnsEl.querySelectorAll('button[data-ab-proc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeProcId = btn.dataset.abProc;
+          fieldValues = {};
+          renderAb();
+        });
+      });
+
+      dynFieldsEl.innerHTML = proc.fields.map(f => `
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold text-[#050a30]">${f.label}</span>
+          <input
+            type="text"
+            data-ab-field="${f.id}"
+            value="${escapeHtml(fieldValues[f.id] || '')}"
+            placeholder="${escapeHtml(f.placeholder)}"
+            class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] placeholder:text-[#5a638c] focus:outline-none focus:ring-2 focus:ring-[#050a30]"
+          />
+        </label>
+      `).join('');
+
+      dynFieldsEl.querySelectorAll('input[data-ab-field]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          fieldValues[inp.dataset.abField] = inp.value;
+          updateOutput();
+        });
+      });
+
+      tipsEl.innerHTML = proc.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+      updateOutput();
+    }
+
+    dtEl.addEventListener('input', updateOutput);
+    roleEl.addEventListener('change', updateOutput);
+    corenEl.addEventListener('input', updateOutput);
+
+    clearBtn.addEventListener('click', () => {
+      fieldValues = {};
+      corenEl.value = '';
+      renderAb();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(outEl.value);
+      } catch (e) {
+        outEl.select();
+        document.execCommand('copy');
+      }
+      copyFb.classList.remove('hidden');
+      setTimeout(() => copyFb.classList.add('hidden'), 2500);
+    });
+
+    renderAb();
+  </script>
+</body>
+</html>
