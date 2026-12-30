@@ -230,6 +230,9 @@
           <button id="btnReport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
             Gerar Relatório
           </button>
+          <a href="#anotacaoBlindadaSection" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#f7d101] text-[#050a30] border border-[#050a30] hover:opacity-90">
+            🛡 Anotação Blindada
+          </a>
         </div>
       </div>
     </section>
@@ -238,6 +241,96 @@
     <main id="goalsContainer" class="space-y-4">
       <!-- Goal cards rendered by JS -->
     </main>
+
+    <!-- Gerador de Anotação Blindada (Anti-Glosa) -->
+    <section id="anotacaoBlindadaSection" class="bg-white border-2 border-[#050a30] rounded-xl overflow-hidden shadow-sm">
+      <div class="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="background:#050a30; border-bottom:4px solid #f7d101;">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-[#f7d101] text-[#050a30]">Anti-Glosa</span>
+            <h2 class="text-sm sm:text-base font-bold text-white" style="color:#ffffff;">Gerador de "Anotação Blindada"</h2>
+          </div>
+          <p class="text-xs text-[#dbe4ff]">
+            Selecione o procedimento, preencha os dados essenciais e copie o texto-modelo completo com tudo que a auditoria cobra.
+          </p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-5" style="background:#f8faff;">
+        <!-- Passo 1 -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#050a30] text-[#f7d101] text-xs font-extrabold flex items-center justify-center">1</span>
+            <h3 class="text-xs sm:text-sm font-bold text-[#000000]">Escolha o procedimento realizado</h3>
+          </div>
+          <div id="abProcButtons" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="space-y-2.5 pt-3 border-t border-[#d7def0]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#050a30] text-[#f7d101] text-xs font-extrabold flex items-center justify-center">2</span>
+              <h3 class="text-xs sm:text-sm font-bold text-[#000000]">Preencha os itens obrigatórios (o que a auditoria verifica)</h3>
+            </div>
+            <button id="btnAbClear" type="button" class="text-xs font-semibold text-[#b42318] hover:underline">
+              Limpar campos
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Data / Hora do Registro</span>
+              <input id="abDateTime" type="text" placeholder="Ex.: 30/12/2026 14:20" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Categoria Profissional</span>
+              <select id="abRole" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]">
+                <option value="Enfermeiro(a)">Enfermeiro(a)</option>
+                <option value="Técnico(a) de Enfermagem">Técnico(a) de Enfermagem</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs font-semibold text-[#050a30]">Nº COREN / Assinatura</span>
+              <input id="abCoren" type="text" placeholder="Ex.: COREN-RJ 000000" class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] focus:outline-none focus:ring-2 focus:ring-[#050a30]" />
+            </label>
+          </div>
+
+          <div id="abDynamicFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Dynamic procedure fields rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="space-y-3 pt-3 border-t border-[#d7def0]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#f7d101] text-[#050a30] border border-[#050a30] text-xs font-extrabold flex items-center justify-center">3</span>
+              <h3 class="text-xs sm:text-sm font-bold text-[#000000]">Sua Anotação Blindada (pronta para copiar)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="abCopyFeedback" class="hidden text-xs font-bold text-[#0f7a3d]">Copiada! ✓</span>
+              <button id="btnAbCopy" type="button" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-[#f7d101] text-[#050a30] border-2 border-[#050a30] hover:opacity-90 cursor-pointer">
+                Copiar Anotação Blindada
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="abOutput"
+            rows="6"
+            class="w-full rounded-xl bg-white border-2 border-[#050a30] p-3.5 text-xs sm:text-sm text-[#050a30] leading-relaxed focus:outline-none"
+          ></textarea>
+
+          <div class="p-3 rounded-lg space-y-1" style="background:#fff8d6; border-left:4px solid #f7d101;">
+            <p class="text-xs font-extrabold text-[#050a30]">🛡 O que a auditoria verifica aqui (para evitar glosa):</p>
+            <ul id="abAuditTips" class="text-xs text-[#050a30] list-disc pl-5 space-y-0.5"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Metrics Dashboard (Acumulado por Paciente) -->
     <section id="metricsSection" class="bg-[var(--card)] border border-[var(--border)] accent-top-border rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
@@ -1386,6 +1479,227 @@
           }, 3000);
         });
       }
+    })();
+
+    // --- Gerador de "Anotação Blindada" (Anti-Glosa) ---
+    (function () {
+      const PROCEDURES = [
+        {
+          id: 'curativo',
+          label: 'Troca de Curativo',
+          fields: [
+            { id: 'local', label: 'Local / Lateralidade da Lesão', placeholder: 'Ex.: Região sacral / trocânter D' },
+            { id: 'aspecto', label: 'Aspecto / Estadiamento e Dimensões', placeholder: 'Ex.: LPP estágio 2, 3x2 cm, tecido de granulação' },
+            { id: 'exsudato', label: 'Exsudato / Odor / Sinais Flogísticos', placeholder: 'Ex.: Pouco seroso, sem odor, sem sinais flogísticos' },
+            { id: 'cobertura', label: 'Solução de Limpeza e Cobertura Utilizada', placeholder: 'Ex.: SF 0,9% morno + placa de hidrocoloide' },
+            { id: 'tolerancia', label: 'Tolerância do Paciente / Próxima Troca', placeholder: 'Ex.: Bem tolerado; próxima troca em 72h ou s/n' }
+          ],
+          tips: [
+            'Sempre registrar local, lateralidade, dimensões e aspecto do leito da ferida.',
+            'Especificar a cobertura especial usada (cobertura sem descrição clínica é glosada com frequência).',
+            'Informar sinais flogísticos, exsudato e se o paciente tolerou o procedimento.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente à beira-leito (pulseira com 2 identificadores). Realizada higienização das mãos e troca de curativo em ${d.local || '[LOCAL/LATERALIDADE]'}, com técnica asséptica. Lesão apresenta ${d.aspecto || '[ESTADIAMENTO/DIMENSÕES]'}, com exsudato ${d.exsudato || '[ASPECTO/ODOR/SINAIS FLOGÍSTICOS]'}. Efetuada limpeza com e aplicada cobertura: ${d.cobertura || '[SOLUÇÃO + COBERTURA UTILIZADA]'}. Procedimento ${d.tolerancia || '[TOLERÂNCIA E PREVISÃO DE PRÓXIMA TROCA]'}. Registrada cobrança/consumo conforme prescrição. ${role} — ${coren}.`
+        },
+        {
+          id: 'avp',
+          label: 'Cateter Venoso Periférico (AVP)',
+          fields: [
+            { id: 'calibre', label: 'Calibre do Dispositivo', placeholder: 'Ex.: Jelco 20G / 22G' },
+            { id: 'sitio', label: 'Veia / Membro / Lateralidade', placeholder: 'Ex.: Dorso da mão E / antebraço D' },
+            { id: 'tentativas', label: 'Nº de Tentativas e Permeabilidade', placeholder: 'Ex.: 1ª tentativa, retorno venoso positivo' },
+            { id: 'fixacao', label: 'Curativo / Fixação e Datado', placeholder: 'Ex.: Filme transparente estéril, datado e identificado' },
+            { id: 'reacao', label: 'Queixas / Sinais de Flebite', placeholder: 'Ex.: Sem dor, edema ou eritema; orientado paciente' }
+          ],
+          tips: [
+            'Informar calibre do jelco/escalpe, sítio anatômico e número de tentativas (justifica insumos extras).',
+            'Registrar teste de permeabilidade, fixação estéril e etiqueta com data/hora/profissional.',
+            'Documentar ausência de sinais flogísticos para prevenir glosa por evento adverso.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente à beira-leito e higienizadas as mãos. Realizada punção venosa periférica com dispositivo ${d.calibre || '[CALIBRE]'} em ${d.sitio || '[VEIA/MEMBRO/LATERALIDADE]'}, técnica asséptica (antissepsia com álcool 70%/clorexidina), sucesso em ${d.tentativas || '[Nº TENTATIVAS / RETORNO VENOSO]'}. Fixado com ${d.fixacao || '[CURATIVO/FIXAÇÃO E DATA]'}. Testada permeabilidade com flush de SF 0,9%, sem extravasamento. ${d.reacao || '[AUSÊNCIA DE SINAIS DE FLEBITE / ORIENTAÇÕES]'}. ${role} — ${coren}.`
+        },
+        {
+          id: 'svd',
+          label: 'Sondagem Vesical (SVD)',
+          fields: [
+            { id: 'indicacao', label: 'Indicação Clínica (Prescrição)', placeholder: 'Ex.: Balanço hídrico rigoroso / retenção urinária' },
+            { id: 'sonda', label: 'Tipo, Calibre e Sistema Fechado', placeholder: 'Ex.: Sonda Foley 16Fr, 2 vias, sistema fechado' },
+            { id: 'balonete', label: 'Insuflação do Balonete (mL)', placeholder: 'Ex.: 10 mL de água destilada' },
+            { id: 'diurese', label: 'Aspecto e Volume Inicial da Diurese', placeholder: 'Ex.: 300 mL, amarelo-citrino, límpida' },
+            { id: 'fixacao', label: 'Fixação / Bolsa Coletora', placeholder: 'Ex.: Fixada em face interna da coxa, bolsa abaixo do nível da bexiga' }
+          ],
+          tips: [
+            'Justificar sempre a indicação clínica (bundle ITU/SVD exige necessidade documentada).',
+            'Registrar calibre, sistema fechado, volume do balonete e volume/aspecto inicial da urina.',
+            'Citar técnica estéril, fixação adequada e posicionamento da bolsa coletora.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente e prescrição médica (indicação: ${d.indicacao || '[INDICAÇÃO CLÍNICA]'}). Higienizadas as mãos e realizada sondagem vesical de demora com técnica rigorosamente asséptica e kit estéril, utilizando ${d.sonda || '[TIPO/CALIBRE/SISTEMA FECHADO]'}. Balonete insuflado com ${d.balonete || '[VOLUME EM ML]'}. Drenagem imediata de ${d.diurese || '[VOLUME E ASPECTO DA DIURESE]'}. ${d.fixacao || '[FIXAÇÃO E POSICIONAMENTO DA BOLSA]'}. Procedimento bem tolerado, sem intercorrências. ${role} — ${coren}.`
+        },
+        {
+          id: 'aspiracao',
+          label: 'Aspiração de Vias Aéreas',
+          fields: [
+            { id: 'via', label: 'Via / Sistema (TOT, TQT, Aberto/Fechado)', placeholder: 'Ex.: TOT nº 7,5, sistema aberto estéril' },
+            { id: 'indicacao', label: 'Indicação Clínica', placeholder: 'Ex.: Queda de SpO2 / ruídos adventícios / secreção visível' },
+            { id: 'secrecao', label: 'Quantidade, Cor e Aspecto da Secreção', placeholder: 'Ex.: Moderada quantidade, amarelada, fluída' },
+            { id: 'ssvv', label: 'SpO2 e FC Antes → Depois', placeholder: 'Ex.: SpO2 90% → 97%, FC 98 → 92 bpm' },
+            { id: 'intercorrencia', label: 'Tolerância / Intercorrências', placeholder: 'Ex.: Bem tolerado, sem broncoespasmo ou sangramento' }
+          ],
+          tips: [
+            'Evitar anotações genéricas: descrever cor, aspecto e quantidade da secreção.',
+            'Registrar parâmetros vitais (SpO2/FC) antes e após comprova a necessidade clínica do procedimento.',
+            'Informar o tipo de sistema utilizado (sonda estéril / sistema fechado) para respaldo de insumos.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente, higienizadas as mãos e utilizados EPIs completos. Realizada aspiração de vias aéreas em ${d.via || '[VIA/SISTEMA]'}, indicada por ${d.indicacao || '[INDICAÇÃO CLÍNICA]'}, com técnica asséptica e pré-oxigenação. Aspirada secreção em ${d.secrecao || '[QUANTIDADE/COR/ASPECTO]'}. Parâmetros: ${d.ssvv || '[SPO2 E FC ANTES -> DEPOIS]'}. ${d.intercorrencia || '[TOLERÂNCIA / SEM INTERCORRÊNCIAS]'}. ${role} — ${coren}.`
+        },
+        {
+          id: 'mav',
+          label: 'Medicação Alta Vigilância (MAV)',
+          fields: [
+            { id: 'medicamento', label: 'Medicamento, Dose, Via e Diluição', placeholder: 'Ex.: Insulina regular 6 UI SC / Heparina 5.000 UI SC' },
+            { id: 'dupla', label: 'Dupla Checagem Independente (Nome/COREN)', placeholder: 'Ex.: Conferido com Enf. João Silva COREN-RJ 123456' },
+            { id: 'alergia', label: 'Verificação de Alergias', placeholder: 'Ex.: Sem alergias medicamentosas conhecidas' },
+            { id: 'local', label: 'Sítio / Velocidade de Infusão', placeholder: 'Ex.: Abdome periumbilical E / em BIC 10 mL/h' },
+            { id: 'monitorizacao', label: 'Parâmetro Pós-Administração', placeholder: 'Ex.: Glicemia capilar 210 mg/dL; reavaliar em 1h' }
+          ],
+          tips: [
+            'Medicamento de Alta Vigilância (MAV) exige registro explícito de dupla checagem independente.',
+            'Dose, via, diluente, velocidade e verificação de alergia evitam erro grave e glosa técnica.',
+            'Anotar o parâmetro monitorado (ex.: glicemia, PA, FR, dor) após a administração.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente (2 identificadores) e checados os 9 Certos. Alergias verificadas (${d.alergia || '[STATUS DE ALERGIAS]'}). Realizada dupla checagem independente (${d.dupla || '[NOME/COREN DA DUPLA CHECAGEM]'}). Administrado ${d.medicamento || '[MEDICAMENTO/DOSE/VIA/DILUIÇÃO]'} em ${d.local || '[SÍTIO/VELOCIDADE]'}. Monitorização e reavaliação: ${d.monitorizacao || '[PARÂMETROS CLÍNICOS]'}. Sem reações adversas imediatas. ${role} — ${coren}.`
+        },
+        {
+          id: 'sonda',
+          label: 'Sonda Enteral / Gástrica (SNG/SNE)',
+          fields: [
+            { id: 'tipo', label: 'Tipo, Calibre e Narina', placeholder: 'Ex.: SNE Dobbhoff 12Fr em narina D' },
+            { id: 'fixacao', label: 'Marcação da Fixação (cm)', placeholder: 'Ex.: Fixada na marca 62 cm com fita hipoalergênica' },
+            { id: 'teste', label: 'Confirmação de Posicionamento', placeholder: 'Ex.: Aguardando RX de controle / RX confirmado em duodeno' },
+            { id: 'liberacao', label: 'Liberação de Dieta / Medicação', placeholder: 'Ex.: Liberada dieta apenas após laudo médico de RX' },
+            { id: 'tolerancia', label: 'Intercorrências / Tolerância', placeholder: 'Ex.: Sem náuseas, vômitos ou epistaxe' }
+          ],
+          tips: [
+            'Sempre registrar a marcação em cm na asa do nariz (previne deslocamento não percebido).',
+            'Em SNE, dieta e medicamentos só devem ser liberados após confirmação por RX — registre isso!',
+            'Especificar calibre e tipo de sonda para respaldo de cobrança de material especial.'
+          ],
+          build: (d, dt, role, coren) =>
+            `${dt} — Conferida identidade do paciente, prescrição médica e higienizadas as mãos. Realizada passagem de ${d.tipo || '[TIPO/CALIBRE/NARINA]'}, fixada com segurança na marca ${d.fixacao || '[MARCAÇÃO EM CM]'}. Posicionamento: ${d.teste || '[MÉTODO DE CONFIRMAÇÃO]'}. Conduta: ${d.liberacao || '[STATUS DE LIBERAÇÃO DE DIETA/MEDICAÇÃO]'}. ${d.tolerancia || '[TOLERÂNCIA / SEM INTERCORRÊNCIAS]'}. ${role} — ${coren}.`
+        }
+      ];
+
+      const procBtnsEl = document.getElementById('abProcButtons');
+      const dynFieldsEl = document.getElementById('abDynamicFields');
+      const dtEl = document.getElementById('abDateTime');
+      const roleEl = document.getElementById('abRole');
+      const corenEl = document.getElementById('abCoren');
+      const outEl = document.getElementById('abOutput');
+      const tipsEl = document.getElementById('abAuditTips');
+      const copyBtn = document.getElementById('btnAbCopy');
+      const copyFb = document.getElementById('abCopyFeedback');
+      const clearBtn = document.getElementById('btnAbClear');
+
+      if (!procBtnsEl || !dynFieldsEl || !outEl) return;
+
+      let activeProcId = PROCEDURES[0].id;
+      let fieldValues = {};
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      dtEl.value = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      function getActiveProc() {
+        return PROCEDURES.find(p => p.id === activeProcId) || PROCEDURES[0];
+      }
+
+      function updateOutput() {
+        const proc = getActiveProc();
+        const dt = dtEl.value.trim() || '[DATA/HORA]';
+        const role = roleEl.value;
+        const coren = corenEl.value.trim() || '[COREN]';
+        outEl.value = proc.build(fieldValues, dt, role, coren);
+      }
+
+      function renderAb() {
+        const proc = getActiveProc();
+
+        procBtnsEl.innerHTML = PROCEDURES.map(p => {
+          const active = p.id === activeProcId;
+          return `
+            <button
+              type="button"
+              data-ab-proc="${p.id}"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                active
+                  ? 'bg-[#f7d101] text-[#050a30] border-[#050a30]'
+                  : 'bg-white text-[#050a30] border-[#c7d2ee] hover:bg-[#eef2fc]'
+              }"
+            >
+              ${p.label}
+            </button>
+          `;
+        }).join('');
+
+        procBtnsEl.querySelectorAll('button[data-ab-proc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeProcId = btn.dataset.abProc;
+            fieldValues = {};
+            renderAb();
+          });
+        });
+
+        dynFieldsEl.innerHTML = proc.fields.map(f => `
+          <label class="block space-y-1">
+            <span class="text-xs font-semibold text-[#050a30]">${f.label}</span>
+            <input
+              type="text"
+              data-ab-field="${f.id}"
+              value="${escapeHtml(fieldValues[f.id] || '')}"
+              placeholder="${escapeHtml(f.placeholder)}"
+              class="w-full rounded-lg bg-white border border-[#c7d2ee] px-3 py-2 text-xs text-[#050a30] placeholder:text-[#5a638c] focus:outline-none focus:ring-2 focus:ring-[#050a30]"
+            />
+          </label>
+        `).join('');
+
+        dynFieldsEl.querySelectorAll('input[data-ab-field]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            fieldValues[inp.dataset.abField] = inp.value;
+            updateOutput();
+          });
+        });
+
+        tipsEl.innerHTML = proc.tips.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+        updateOutput();
+      }
+
+      dtEl.addEventListener('input', updateOutput);
+      roleEl.addEventListener('change', updateOutput);
+      corenEl.addEventListener('input', updateOutput);
+
+      clearBtn.addEventListener('click', () => {
+        fieldValues = {};
+        corenEl.value = '';
+        renderAb();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(outEl.value);
+        } catch (e) {
+          outEl.select();
+          document.execCommand('copy');
+        }
+        copyFb.classList.remove('hidden');
+        setTimeout(() => copyFb.classList.add('hidden'), 2500);
+      });
+
+      renderAb();
     })();
   </script>
 </body>
