@@ -938,11 +938,22 @@
           `;
         }).join('');
 
+        const isExpanded =
+          state.activeTab !== 'all' ||
+          state.ncOnly ||
+          Boolean(state.expandedGoals && state.expandedGoals[goal.id]);
+
         return `
           <section class="bg-white rounded-xl overflow-hidden shadow-sm" style="border:1px solid ${ms.border};">
-            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2" style="background-color:${ms.bg}; border-left:5px solid ${ms.hex};">
+            <button
+              type="button"
+              data-toggle-goal="${goal.id}"
+              aria-expanded="${isExpanded}"
+              class="w-full text-left px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer transition hover:opacity-95"
+              style="background-color:${ms.bg}; border-left:5px solid ${ms.hex};"
+            >
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="px-2 py-0.5 rounded-md text-xs font-bold text-white shrink-0" style="background-color:${ms.hex};">${goal.short}</span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-white shrink-0" style="background-color:${ms.hex};">${goal.short}</span>
                 <div class="min-w-0">
                   <h2 class="text-sm font-bold text-[#000000]">${goal.title}</h2>
                 </div>
@@ -952,9 +963,12 @@
                 <span class="px-2.5 py-0.5 rounded-full font-bold tabular-nums bg-white" style="border:1px solid ${ms.hex}; color:${ms.hex};">
                   ${pctLabel}
                 </span>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white font-bold text-sm" style="border:1px solid ${ms.hex}; color:${ms.hex};">
+                  ${isExpanded ? '▾' : '▸'}
+                </span>
               </div>
-            </div>
-            <div>${itemsHtml}</div>
+            </button>
+            <div class="${isExpanded ? '' : 'hidden'}">${itemsHtml}</div>
           </section>
         `;
       }).join('');
@@ -970,6 +984,16 @@
       }
 
       container.innerHTML = html;
+
+      container.querySelectorAll('button[data-toggle-goal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.toggleGoal;
+          if (!state.expandedGoals) state.expandedGoals = {};
+          state.expandedGoals[gid] = !state.expandedGoals[gid];
+          saveState();
+          render();
+        });
+      });
 
       container.querySelectorAll('.status-btn').forEach(btn => {
         btn.addEventListener('click', () => {
